@@ -1,3 +1,4 @@
+// 検索条件を OpenAlex に送り、結果、保存済み条件、履歴を表示する。
 const OPENALEX_WORKS_ENDPOINT = 'https://api.openalex.org/works';
 const API_KEY_STORAGE_KEY = 'openalex_api_key';
 const SAVED_SEARCHES_KEY = 'openalex_saved_searches_v2';
@@ -261,6 +262,7 @@ function persistApiKeyPreference() {
   else localStorage.removeItem(API_KEY_STORAGE_KEY);
 }
 
+// カーソルでページを指定し、取得結果とページ移動の状態を更新する。
 async function fetchPage({ cursor, recordHistory = false }) {
   if (!activeSearchParams) return;
 
@@ -303,6 +305,7 @@ async function fetchPage({ cursor, recordHistory = false }) {
   }
 }
 
+// フォームの条件を OpenAlex の検索・フィルター項目に変換する。
 function buildOpenAlexUrl(params, apiKey, cursor) {
   const url = new URL(OPENALEX_WORKS_ENDPOINT);
   url.searchParams.set('api_key', apiKey);
@@ -433,6 +436,7 @@ function normalizeWorks(works) {
   });
 }
 
+// 単語ごとの位置情報から抄録の語順を復元する。
 function reconstructAbstract(invertedIndex) {
   if (!invertedIndex || typeof invertedIndex !== 'object') return '';
   const pairs = [];
@@ -492,6 +496,7 @@ function renderEmpty(key) {
   resultsBody.innerHTML = `<tr><td colspan="10" class="empty">${escapeHtml(tr(resultsEmptyKey))}</td></tr>`;
 }
 
+// 検索結果から CSV の行を組み立て、ダウンロードする。
 function downloadCsv() {
   if (!currentResults.length || !activeSearchParams) return;
   const rankOffset = cursorIndex * activeSearchParams.perPage;
@@ -577,6 +582,7 @@ function applySearchParams(params) {
   sourceIdInput.value = params.sourceId || '';
 }
 
+// フォームの現在値を名前付きで保存する。
 function saveCurrentSearch() {
   const params = getSearchFormSnapshot();
   if (!params.query) {
